@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Detalhes do Paciente - Clínica</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../static/css/aside.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <style>
+      .info-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+      }
+      
+      .info-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+      
+      .info-value {
+        font-size: 1rem;
+        color: #212529;
+        margin-bottom: 15px;
+      }
+      
+      .badge-custom {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+      
+      .consulta-card {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+      }
+      
+      .consulta-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+      
+      .status-badge {
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      
+      .status-sem_aula { background-color: #3788d8; color: white; }
+      .status-presenca { background-color: #28a745; color: white; }
+      .status-falta { background-color: #dc3545; color: white; }
+      .status-falta_justificada { background-color: #ffc107; color: #212529; }
+      .status-alta_temporaria { background-color: #6c757d; color: white; }
+      
+      .breadcrumb-custom {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 20px;
+      }
+      
+      .breadcrumb-custom a {
+        color: #3788d8;
+        text-decoration: none;
+      }
+      
+      .breadcrumb-custom a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="d-flex">
+      <aside class="sidebar d-flex flex-column align-items-center p-3">
+        <div class="logo-container">
+          <img src="../static/images/logo-fisiologia.jpg" alt="Logo" class="logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<h5 style=color:#fff>FISIO</h5>'" />
+        </div>
+
+        <ul class="nav flex-column w-100">
+          <li class="nav-item mb-2">
+            <a href="index.html" class="nav-link text-white d-flex align-items-center px-3">
+              <i class="bi bi-house me-2"></i> Início
+            </a>
+          </li>
+          <li class="nav-item mb-2">
+            <a href="pacientes.html" class="nav-link text-white d-flex align-items-center px-3 active">
+              <i class="bi bi-person me-2"></i> Pacientes
+            </a>
+          </li>
+          <li class="nav-item mb-2">
+            <a href="calendario.html" class="nav-link text-white d-flex align-items-center px-3">
+              <i class="bi bi-calendar me-2"></i> Agendamento
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="flex-grow-1 p-4" style="background-color: #f8f9fa;">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb breadcrumb-custom">
+            <li class="breadcrumb-item"><a href="/pacientes">Pacientes</a></li>
+            <li class="breadcrumb-item active" aria-current="page" id="breadcrumbNome">Carregando...</li>
+          </ol>
+        </nav>
+
+        <!-- Cabeçalho -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="fw-semibold mb-1" id="nomePaciente">Carregando...</h2>
+            <p class="text-muted mb-0" id="idadePaciente"></p>
+          </div>
+          <button class="btn btn-outline-primary" onclick="editarPaciente()">
+            <i class="bi bi-pencil me-2"></i> Editar Paciente
+          </button>
+        </div>
+
+        <!-- Cards de Informações -->
+        <div class="row">
+          <!-- Informações Pessoais -->
+          <div class="col-md-6">
+            <div class="info-card">
+              <h5 class="mb-3"><i class="bi bi-person-badge me-2 text-primary"></i>Informações Pessoais</h5>
+              <div class="row">
+                <div class="col-6">
+                  <div class="info-label">Gênero</div>
+                  <div class="info-value" id="genero">-</div>
+                </div>
+                <div class="col-6">
+                  <div class="info-label">Data de Nascimento</div>
+                  <div class="info-value" id="dataNascimento">-</div>
+                </div>
+                <div class="col-6">
+                  <div class="info-label">Telefone</div>
+                  <div class="info-value" id="telefone">-</div>
+                </div>
+                <div class="col-6">
+                  <div class="info-label">Telefone Secundário</div>
+                  <div class="info-value" id="telefoneSecundario">-</div>
+                </div>
+                <div class="col-12">
+                  <div class="info-label">Endereço</div>
+                  <div class="info-value" id="endereco">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Informações Médicas -->
+          <div class="col-md-6">
+            <div class="info-card">
+              <h5 class="mb-3"><i class="bi bi-heart-pulse me-2 text-danger"></i>Informações Médicas</h5>
+              <div class="mb-3">
+                <div class="info-label">Condições</div>
+                <div id="condicoes">
+                  <span class="badge-custom bg-danger me-2" id="badgeDiabetes" style="display: none;">
+                    <i class="bi bi-star-fill"></i> Diabetes
+                  </span>
+                  <span class="badge-custom bg-primary" id="badgeHipertenso" style="display: none;">
+                    <i class="bi bi-star-fill"></i> Hipertenso
+                  </span>
+                  <span id="semCondicoes" class="text-muted">Nenhuma condição registrada</span>
+                </div>
+              </div>
+              <div class="mb-3">
+                <div class="info-label">Sobre o Paciente</div>
+                <div class="info-value" id="sobrePaciente">-</div>
+              </div>
+              <div>
+                <div class="info-label">Observações Gerais</div>
+                <div class="info-value" id="observacoesGerais">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Histórico de Consultas -->
+        <div class="info-card mt-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-calendar-check me-2 text-success"></i>Histórico de Consultas</h5>
+            <span class="badge bg-primary" id="totalConsultas">0 consultas</span>
+          </div>
+          
+          <div id="listaConsultas">
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-calendar-x fs-1"></i>
+              <p class="mt-2">Nenhuma consulta registrada</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+      const pacienteId = /*[[${pacienteId}]]*/ 0;
+
+      async function carregarDadosPaciente() {
+        try {
+          const response = await fetch(`/api/pacientes/${pacienteId}`);
+          if (!response.ok) throw new Error('Paciente não encontrado');
+          
+          const paciente = await response.json();
+          
+          // Atualizar informações básicas
+          document.getElementById('nomePaciente').textContent = paciente.nomeCompleto;
+          document.getElementById('breadcrumbNome').textContent = paciente.nomeCompleto;
+          
+          // Calcular idade
+          if (paciente.dataNascimento) {
+            const nascimento = new Date(paciente.dataNascimento);
+            const hoje = new Date();
+            let idade = hoje.getFullYear() - nascimento.getFullYear();
+            const mes = hoje.getMonth() - nascimento.getMonth();
+            if (mes < 0 || (mes === 0 && hoje.getDate() < nascimento.getDate())) {
+              idade--;
+            }
+            document.getElementById('idadePaciente').textContent = `${idade} anos`;
+            document.getElementById('dataNascimento').textContent = nascimento.toLocaleDateString('pt-BR');
+          }
+          
+          // Informações pessoais
+          document.getElementById('genero').textContent = paciente.genero || '-';
+          document.getElementById('telefone').textContent = paciente.telefone || '-';
+          document.getElementById('telefoneSecundario').textContent = paciente.telefoneSecundario || '-';
+          document.getElementById('endereco').textContent = paciente.endereco || '-';
+          
+          // Informações médicas
+          document.getElementById('sobrePaciente').textContent = paciente.sobrePaciente || '-';
+          document.getElementById('observacoesGerais').textContent = paciente.observacoesGerais || '-';
+          
+          // Condições médicas
+          let temCondicoes = false;
+          if (paciente.possuiDiabetes) {
+            document.getElementById('badgeDiabetes').style.display = 'inline-block';
+            temCondicoes = true;
+          }
+          if (paciente.hipertenso) {
+            document.getElementById('badgeHipertenso').style.display = 'inline-block';
+            temCondicoes = true;
+          }
+          if (temCondicoes) {
+            document.getElementById('semCondicoes').style.display = 'none';
+          }
+          
+        } catch (error) {
+          console.error('Erro ao carregar dados do paciente:', error);
+          alert('Erro ao carregar dados do paciente');
+        }
+      }
+
+      async function carregarConsultas() {
+        try {
+          const response = await fetch(`/api/consultas/paciente/${pacienteId}`);
+          if (!response.ok) throw new Error('Erro ao buscar consultas');
+          
+          const consultas = await response.json();
+          
+          document.getElementById('totalConsultas').textContent = `${consultas.length} consulta${consultas.length !== 1 ? 's' : ''}`;
+          
+          if (consultas.length === 0) return;
+          
+          const listaConsultas = document.getElementById('listaConsultas');
+          listaConsultas.innerHTML = '';
+          
+          consultas.forEach(consulta => {
+            const dataInicio = new Date(consulta.dataInicio);
+            const dataFim = new Date(consulta.dataFim);
+            
+            const statusClass = `status-${consulta.status}`;
+            const statusText = {
+              'sem_aula': 'Sem Aula',
+              'presenca': 'Presença',
+              'falta': 'Falta',
+              'falta_justificada': 'Falta Justificada',
+              'alta_temporaria': 'Alta Temporária'
+            }[consulta.status] || consulta.status;
+            
+            const card = document.createElement('div');
+            card.className = 'consulta-card';
+            card.onclick = () => window.location.href = `/consultas/${consulta.id}`;
+            
+            card.innerHTML = `
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center mb-2">
+                    <i class="bi bi-calendar-event me-2 text-primary"></i>
+                    <strong>${dataInicio.toLocaleDateString('pt-BR')} às ${dataInicio.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</strong>
+                    <span class="ms-2 text-muted">até ${dataFim.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</span>
+                  </div>
+                  <div class="text-muted small mb-2">
+                    <i class="bi bi-tag me-1"></i>${consulta.tipoConsulta || 'Consulta'}
+                  </div>
+                  ${consulta.observacoes ? `<div class="text-muted small"><i class="bi bi-chat-left-text me-1"></i>${consulta.observacoes}</div>` : ''}
+                </div>
+                <div>
+                  <span class="status-badge ${statusClass}">${statusText}</span>
+                </div>
+              </div>
+            `;
+            
+            listaConsultas.appendChild(card);
+          });
+          
+        } catch (error) {
+          console.error('Erro ao carregar consultas:', error);
+        }
+      }
+
+      function editarPaciente() {
+        window.location.href = '/pacientes';
+      }
+
+      // Carregar dados ao iniciar
+      document.addEventListener('DOMContentLoaded', () => {
+        carregarDadosPaciente();
+        carregarConsultas();
+      });
+    </script>
+  </body>
+</html>
